@@ -37,12 +37,13 @@ export default function EligibilityScorer() {
   const computeLocalEligibility = (t, d) => {
     const text = `${t} ${d}`.toLowerCase();
     const isGi = text.includes('geographical') || text.includes('region') || text.includes('collective') || text.includes('basmati') || text.includes('fpo') || text.includes('foothills');
+    const isProcess = text.includes('process') || text.includes('supercritical') || text.includes('extraction') || text.includes('bioavailability') || text.includes('standardized') || text.includes('method');
+    const isSeedOrPlant =
+      (text.includes('seed') || text.includes('variety') || text.includes('landrace') || text.includes('hybrid') || text.includes('cultivar')) &&
+      !isProcess;
     const isTraditionalOnly =
-      (text.includes('turmeric') || text.includes('haldi') || text.includes('neem') || text.includes('wound') || text.includes('soaked in water') || text.includes('ghee')) &&
-      !text.includes('supercritical') &&
-      !text.includes('standardized') &&
-      !text.includes('novel');
-    const isProcess = text.includes('process') || text.includes('supercritical') || text.includes('extraction') || text.includes('bioavailability') || text.includes('standardized');
+      (text.includes('turmeric') || text.includes('haldi') || text.includes('neem') || text.includes('ashwagandha') || text.includes('wound') || text.includes('soaked in water') || text.includes('ghee')) &&
+      !isProcess;
 
     if (isGi) {
       return {
@@ -55,6 +56,21 @@ export default function EligibilityScorer() {
           'Patents Act Section 3(j) bars patenting plants/seeds themselves.',
           'GI Act Section 11 enables farmer collectives/FPOs to register origin-linked crops.',
           'PPV&FR Act protects farmers’ traditional seed-saving and community variety rights.',
+        ],
+      };
+    }
+
+    if (isSeedOrPlant) {
+      return {
+        score: 18,
+        verdict: 'Excluded from Patents (Sec 3(j)) — Register Under PPV&FR Act Instead',
+        risk_level: 'Not Patentable · Use Plant Variety Protection',
+        color: 'terracotta',
+        recommended_route: "PPV&FR Act, 2001 (Farmers' / Extant Variety Registration) instead of Patent",
+        legal_flags: [
+          'Patents Act Section 3(j): Plants, seeds, varieties, and essentially biological processes are excluded from patents.',
+          'PPV&FR Act Section 39 & 41: Register farmer/extant varieties and protect seed-saving rights.',
+          "TRIPS Article 27.3(b): Recognizes India's sui generis PPV&FR framework in place of plant patents.",
         ],
       };
     }

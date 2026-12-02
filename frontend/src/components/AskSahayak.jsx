@@ -7,6 +7,8 @@ import {
   BookMarked,
   Sparkles,
   CheckCircle2,
+  AlertCircle,
+  Compass,
   ExternalLink,
   Loader2,
 } from 'lucide-react';
@@ -21,54 +23,50 @@ export default function AskSahayak({ apiOnline }) {
 
   const runFallbackAnswer = (q, lang) => {
     const lower = q.toLowerCase();
-    const isHaldi = lower.includes('haldi') || lower.includes('turmeric') || lower.includes('हल्दी');
-    const isFarmer = lower.includes('farmer') || lower.includes('seed') || lower.includes('variety') || lower.includes('ppv');
-    const isGi = lower.includes('gi') || lower.includes('geographical') || lower.includes('basmati') || lower.includes('புவியியல்');
-    const isBio = lower.includes('biodiversity') || lower.includes('nba') || lower.includes('জৈববৈচিত্র্য');
+    const isHaldi =
+      lower.includes('haldi') || lower.includes('turmeric') || lower.includes('हल्दी') || lower.includes('3(p)') || lower.includes('neem') || lower.includes('ashwagandha') || lower.includes('ayurved') || lower.includes('patent') || lower.includes('पेटेंट') || lower.includes('औषधीनां');
+    const isFarmer =
+      lower.includes('farmer') || lower.includes('seed') || lower.includes('variety') || lower.includes('ppv') || lower.includes('किसान') || lower.includes('बीज');
+    const isGi =
+      lower.includes('gi') || lower.includes('geographical') || lower.includes('basmati') || lower.includes('புவியியல்');
+    const isBio =
+      lower.includes('biodiversity') || lower.includes('nba') || lower.includes('benefit') || lower.includes('জৈববৈচিত্র্য');
+    const isTripsOrWipo =
+      lower.includes('trips') || lower.includes('wipo') || lower.includes('article 27') || lower.includes('gratk') || lower.includes('tkdl') || lower.includes('dpdp') || lower.includes('privacy') || lower.includes('medical') || lower.includes('medicine') || lower.includes('herb');
 
-    if (isHaldi) {
+    if (!isHaldi && !isFarmer && !isGi && !isBio && !isTripsOrWipo) {
       return {
         answer:
-          'Under Section 3(p) of the Indian Patents Act, 1970, any invention that is in effect traditional knowledge or an aggregation/duplication of known properties of traditionally known components (such as Haldi/turmeric for wound healing, already documented in Ayurvedic texts and the 1995 CSIR prior-art challenge) is NOT patentable. However, a genuinely novel extraction or synergistic formulation demonstrating unexpected technical efficacy (Section 3(e)) may qualify for a process patent, subject to National Biodiversity Authority (NBA) approval under Section 6 of the Biological Diversity Act, 2002.',
+          'I am designed to deal only with medical/Ayurvedic and patent/IP-related issues — nothing else.',
+        guidance: null,
         detected_language: lang,
-        citations: [
-          {
-            source: 'The Patents Act, 1970',
-            section: 'Section 3(p) & Section 3(e)',
-            excerpt:
-              'Section 3(p): An invention which in effect, is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components is not an invention.',
-            url: 'https://www.indiacode.nic.in/bitstream/123456789/1392/1/a197039.pdf',
-          },
-          {
-            source: 'The Biological Diversity Act, 2002',
-            section: 'Section 6 & Section 21',
-            excerpt:
-              'Prior approval of National Biodiversity Authority required before applying for any intellectual property right based on biological resources obtained from India.',
-            url: 'https://www.indiacode.nic.in/bitstream/123456789/21174/1/biological_diversity_act%2C_2002.pdf',
-          },
-        ],
-        mode: 'offline-verified-fallback',
+        citations: [],
+        grounded: false,
+        mode: 'domain-scope-guard',
       };
     }
 
     if (isFarmer) {
       return {
         answer:
-          'Indian farmers enjoy strong statutory protection under Section 39 of the PPV&FR Act, 2001, allowing them to save, use, sow, resow, exchange, share, or sell farm produce including seed of protected varieties (except branded seed). Additionally, under Section 21 of the Biological Diversity Act, 2002, local communities and Biodiversity Management Committees are entitled to equitable Access and Benefit Sharing (ABS) when commercial entities use local medicinal plants or crop genetic resources.',
+          'Under the Protection of Plant Varieties and Farmers’ Rights (PPV&FR) Act, 2001 (Section 39), Indian farmers are legally entitled to save, use, sow, resow, exchange, share, or sell farm produce including seed of a protected variety (except branded seed). Section 41 further recognizes community rights and compensation for conservation of traditional landraces and medicinal plants.',
+        guidance:
+          'Register traditional farmer varieties or community medicinal landraces under PPV&FR Act rather than attempting a patent (excluded by Patents Act Section 3(j)).',
         detected_language: lang,
+        grounded: true,
         citations: [
           {
-            source: 'PPV&FR Act, 2001',
-            section: 'Section 39 & Section 41',
+            source: "Protection of Plant Varieties and Farmers' Rights Act, 2001",
+            section: 'Sections 39 & 41',
             excerpt:
-              'Farmers’ Rights protect the right to save, exchange, and sell farm-saved seed and claim community compensation for conserved traditional varieties.',
+              "Section 39 protects Farmers' Rights to save, exchange, and sell non-branded farm-saved seed; Section 41 recognizes community contributions.",
             url: 'https://www.indiacode.nic.in/bitstream/123456789/1909/1/A2001-53.pdf',
           },
           {
             source: 'The Biological Diversity Act, 2002',
             section: 'Section 21 (Benefit Sharing)',
             excerpt:
-              'Determination of equitable sharing of benefits arising out of the use of accessed biological resources and associated traditional knowledge.',
+              'Ensures fair and equitable sharing of benefits arising from commercial utilization of biological resources and associated knowledge.',
             url: 'https://www.indiacode.nic.in/bitstream/123456789/21174/1/biological_diversity_act%2C_2002.pdf',
           },
         ],
@@ -79,21 +77,24 @@ export default function AskSahayak({ apiOnline }) {
     if (isGi) {
       return {
         answer:
-          'Farmer collectives, cooperatives, and producer associations can apply under Section 11 of the Geographical Indications of Goods Act, 1999 to protect crops, spices, or medicinal herbs linked to a specific Indian region (like Basmati, Erode Turmeric, or Kashmiri Saffron). Registration grants exclusive community rights under Section 21 and remedies against unauthorized imitation under Section 22, aligned with Article 22 of the WTO TRIPS Agreement.',
+          'Under Section 11 of the Geographical Indications of Goods Act, 1999, any association of persons, producers, or farmer collectives (FPOs) may apply for GI registration of origin-linked crops and herbs (e.g., Basmati Rice, Erode Turmeric, Kashmiri Saffron). Registered users receive exclusive rights under Section 21 and remedies against infringement under Section 22, aligned with WTO TRIPS Article 22.',
+        guidance:
+          'Form or apply through a registered Farmer Producer Organization (FPO) or regional grower society under Section 11 of the GI Act.',
         detected_language: lang,
+        grounded: true,
         citations: [
           {
-            source: 'Geographical Indications Act, 1999',
+            source: 'Geographical Indications of Goods Act, 1999',
             section: 'Sections 2, 11, 21 & 22',
             excerpt:
-              'Any association of persons or producers representing the interest of producers of the concerned goods may apply for registration of a geographical indication.',
+              'Section 11 permits producer associations and farmer collectives to register GIs; Sections 21–22 confer exclusive rights and infringement remedies.',
             url: 'https://www.indiacode.nic.in/bitstream/123456789/1981/1/a1999-48.pdf',
           },
           {
             source: 'WTO TRIPS Agreement',
             section: 'Article 22',
             excerpt:
-              'Members shall provide the legal means for interested parties to prevent the use of indications that mislead the public as to the geographical origin of the good.',
+              'Provides legal means to prevent misleading geographical claims and unfair competition for origin-linked goods.',
             url: 'https://www.wto.org/english/docs_e/legal_e/31bis_trips_01_e.htm',
           },
         ],
@@ -104,14 +105,17 @@ export default function AskSahayak({ apiOnline }) {
     if (isBio) {
       return {
         answer:
-          'Under the Biological Diversity Act, 2002, foreign entities must obtain prior approval from the National Biodiversity Authority (NBA) under Section 3 before accessing Indian biological resources or associated knowledge, while Indian entities must give prior intimation to the State Biodiversity Board (SBB) under Section 7 for commercial utilization. Under Section 6, no IP application can be filed without NBA clearance, ensuring fair benefit sharing (Section 21).',
+          'Under The Biological Diversity Act, 2002, foreign entities must obtain prior approval from the National Biodiversity Authority (NBA) under Sections 3 & 4, and Section 6 requires mandatory NBA approval before applying for any IPR based on Indian biological resources. Indian entities must notify the State Biodiversity Board (Section 7), while Section 21 guarantees equitable Access and Benefit Sharing (ABS) with local communities.',
+        guidance:
+          'Apply for NBA Form-III clearance under Section 6 before filing any patent application involving Indian herbs or genetic resources.',
         detected_language: lang,
+        grounded: true,
         citations: [
           {
             source: 'The Biological Diversity Act, 2002',
-            section: 'Sections 3, 6, 7 & 21',
+            section: 'Sections 3, 4, 6, 7 & 21',
             excerpt:
-              'Mandatory NBA approval for IPR applications based on Indian bio-resources and equitable benefit sharing with local Biodiversity Management Committees.',
+              'Mandatory NBA approval before applying for IPR based on Indian biological resources and equitable benefit sharing with local BMCs.',
             url: 'https://www.indiacode.nic.in/bitstream/123456789/21174/1/biological_diversity_act%2C_2002.pdf',
           },
         ],
@@ -121,22 +125,25 @@ export default function AskSahayak({ apiOnline }) {
 
     return {
       answer:
-        'Under the Indian Patents Act, 1970, Section 3(p) bars patents on traditional knowledge, Section 3(j) excludes plants, seeds, and essentially biological processes, and Section 3(e) requires proven synergistic efficacy for compositions. A novel technical extraction or purification process (not merely duplicating traditional decoctions) can be examined under Section 13, provided Biological Diversity Act (Section 6) NBA permission is obtained. Every answer in IP-SAKTI Sahayak is grounded in these verified statutory sources.',
+        'Under Section 3(p) of The Patents Act, 1970, an invention that is in effect traditional knowledge or an aggregation/duplication of known properties of traditionally known components (such as Haldi/Turmeric wound healing or Neem fungicidal use) is NOT patentable. Additionally, Section 3(e) bars mere herbal admixtures unless unexpected synergistic efficacy is proven, while Section 3(j) excludes plants and seeds. However, a genuinely novel technical extraction or purification process can be examined under Section 13 subject to NBA approval (Biological Diversity Act Section 6).',
+      guidance:
+        'Screen your formulation against TKDL first; focus patent claims on novel technical processes or proven synergistic improvements rather than raw traditional herbs.',
       detected_language: lang,
+      grounded: true,
       citations: [
         {
           source: 'The Patents Act, 1970',
-          section: 'Sections 3(p), 3(e), 3(j) & 13',
+          section: 'Sections 3(p), 3(e) & 3(j)',
           excerpt:
-            'Statutory exclusions for traditional knowledge, mere admixtures, and plants/seeds; examination for anticipation by prior publication.',
+            'Section 3(p) excludes traditional knowledge; Section 3(e) bars mere admixtures without synergy; Section 3(j) excludes plants and seeds.',
           url: 'https://www.indiacode.nic.in/bitstream/123456789/1392/1/a197039.pdf',
         },
         {
-          source: 'WIPO Traditional Knowledge Portal',
-          section: 'Defensive & Positive Protection',
+          source: 'The Biological Diversity Act, 2002',
+          section: 'Section 6 & Section 21',
           excerpt:
-            'Prior-art databases and disclosure requirements prevent erroneous patents over traditional knowledge and genetic resources.',
-          url: 'https://www.wipo.int/en/web/traditional-knowledge/',
+            'Requires NBA approval prior to IPR applications on Indian biological resources and equitable benefit sharing.',
+          url: 'https://www.indiacode.nic.in/bitstream/123456789/21174/1/biological_diversity_act%2C_2002.pdf',
         },
       ],
       mode: 'offline-verified-fallback',
@@ -199,21 +206,21 @@ export default function AskSahayak({ apiOnline }) {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-paddy-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-paddy-800">
-              <Sparkles className="h-3.5 w-3.5" /> Interactive Multilingual Assistant
+              <Sparkles className="h-3.5 w-3.5" /> BM25 Citation-Grounded Assistant
             </span>
             <h2 className="mt-3 font-display text-3xl font-bold text-soil-900 sm:text-4xl">
               Ask IP-SAKTI Sahayak
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-soil-700 sm:text-base">
               Ask in Hindi, Sanskrit, English, Tamil, Malayalam, or Bengali. Every response is
-              strictly grounded in the downloaded Indian IP statutes and international frameworks
-              with clickable statutory citations.
+              strictly retrieved from verified Indian IP statutes and international frameworks with
+              clickable statutory citations.
             </p>
           </div>
           <div className="text-xs font-medium text-soil-600">
             Retrieval Mode:{' '}
             <span className="font-bold text-paddy-800">
-              {apiOnline ? 'FastAPI Indexed Legal Corpus' : 'Edge Verified Citation Mode'}
+              {apiOnline ? 'FastAPI BM25 Legal Corpus' : 'Edge Verified Citation Mode'}
             </span>
           </div>
         </div>
@@ -322,18 +329,29 @@ export default function AskSahayak({ apiOnline }) {
                 </h3>
                 <p className="mt-2 max-w-md text-sm text-soil-600">
                   Click <strong>“Get Source-Cited IP Guidance”</strong> or pick any regional
-                  sample query on the left to inspect live retrieval across the Patents Act 1970,
-                  GI Act 1999, Biological Diversity Act 2002, WIPO TK, and TRIPS.
+                  sample query on the left to inspect live BM25 retrieval across the amended Patents
+                  Act 1970, GI Act 1999, Biological Diversity Act 2002, WIPO TK, and TRIPS.
                 </p>
               </div>
             ) : (
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-soil-200 pb-4">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-5 w-5 text-paddy-700" />
-                    <span className="text-sm font-bold text-paddy-900">
-                      Verified Source-Cited Guidance
-                    </span>
+                    {result.grounded !== false ? (
+                      <>
+                        <CheckCircle2 className="h-5 w-5 text-paddy-700" />
+                        <span className="text-sm font-bold text-paddy-900">
+                          Verified Source-Cited Guidance
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <AlertCircle className="h-5 w-5 text-terracotta-600" />
+                        <span className="text-sm font-bold text-terracotta-800">
+                          Medical &amp; Patent/IP Scope Only
+                        </span>
+                      </>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <button
@@ -350,57 +368,80 @@ export default function AskSahayak({ apiOnline }) {
                   </div>
                 </div>
 
-                <div className="mt-5 rounded-2xl border border-paddy-200/80 bg-paddy-50/40 p-5">
-                  <p className="font-devanagari text-sm leading-relaxed text-soil-900 sm:text-base">
+                <div
+                  className={`mt-5 rounded-2xl border p-5 ${
+                    result.grounded !== false
+                      ? 'border-paddy-200/80 bg-paddy-50/40'
+                      : 'border-terracotta-200 bg-terracotta-50/40'
+                  }`}
+                >
+                  <p className="font-devanagari whitespace-pre-line text-sm leading-relaxed text-soil-900 sm:text-base">
                     {result.answer}
                   </p>
                 </div>
 
-                <div className="mt-6">
-                  <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-soil-600">
-                    <BookMarked className="h-4 w-4 text-terracotta-700" />
-                    <span>Retrieved Legal &amp; Statutory Sources</span>
-                  </h4>
-                  <div className="mt-3 space-y-3">
-                    {result.citations?.map((cit, i) => (
-                      <div
-                        key={i}
-                        className="rounded-2xl border border-soil-200 bg-soil-50/60 p-4 transition-colors hover:border-paddy-300"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="rounded-md bg-paddy-700 px-2 py-0.5 text-[11px] font-bold text-white">
-                              [{i + 1}]
-                            </span>
-                            <span className="text-sm font-bold text-soil-900">{cit.source}</span>
-                            <span className="rounded-full bg-turmeric-100 px-2.5 py-0.5 text-xs font-semibold text-turmeric-900">
-                              {cit.section}
-                            </span>
-                          </div>
-                          {cit.url && (
-                            <a
-                              href={cit.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-paddy-700 hover:underline"
-                            >
-                              <span>Official PDF/Text</span>
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          )}
-                        </div>
-                        <p className="mt-2 text-xs leading-relaxed text-soil-700">{cit.excerpt}</p>
-                      </div>
-                    ))}
+                {result.guidance && (
+                  <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-turmeric-200 bg-turmeric-50/70 p-4">
+                    <Compass className="mt-0.5 h-4 w-4 shrink-0 text-turmeric-800" />
+                    <div className="text-xs leading-relaxed text-soil-900">
+                      <strong className="text-turmeric-900">Actionable Guidance: </strong>
+                      {result.guidance}
+                    </div>
                   </div>
-                </div>
+                )}
+
+                {result.citations && result.citations.length > 0 && (
+                  <div className="mt-6">
+                    <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-soil-600">
+                      <BookMarked className="h-4 w-4 text-terracotta-700" />
+                      <span>Retrieved Legal &amp; Statutory Sources</span>
+                    </h4>
+                    <div className="mt-3 space-y-3">
+                      {result.citations.map((cit, i) => (
+                        <div
+                          key={i}
+                          className="rounded-2xl border border-soil-200 bg-soil-50/60 p-4 transition-colors hover:border-paddy-300"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-md bg-paddy-700 px-2 py-0.5 text-[11px] font-bold text-white">
+                                [{i + 1}]
+                              </span>
+                              <span className="text-sm font-bold text-soil-900">{cit.source}</span>
+                              <span className="rounded-full bg-turmeric-100 px-2.5 py-0.5 text-xs font-semibold text-turmeric-900">
+                                {cit.section}
+                              </span>
+                              {cit.score && (
+                                <span className="rounded bg-soil-200/70 px-2 py-0.5 text-[10px] font-semibold text-soil-700">
+                                  BM25: {cit.score}
+                                </span>
+                              )}
+                            </div>
+                            {cit.url && (
+                              <a
+                                href={cit.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-paddy-700 hover:underline"
+                              >
+                                <span>Official PDF/Text</span>
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                          </div>
+                          <p className="mt-2 text-xs leading-relaxed text-soil-700">{cit.excerpt}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
             <div className="mt-6 rounded-xl bg-soil-100/80 px-4 py-2.5 text-[11px] text-soil-600">
-              <strong>Strict Grounding Constraint:</strong> IP-SAKTI Sahayak avoids unverified legal
-              claims. Responses link directly to statutory sections (`3(p)`, `3(e)`, `3(j)`, GI,
-              NBA ABS, TRIPS) for practitioner &amp; researcher verification.
+              <strong>Strict Grounding Constraint:</strong> IP-SAKTI Sahayak refuses out-of-scope
+              queries and links verified claims directly to statutory sections (`3(p)`, `3(e)`,
+              `3(j)`, GI, NBA ABS, PPV&amp;FR, TRIPS).
             </div>
           </div>
         </div>

@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { BookOpen, Search, ExternalLink, CheckCircle2, FileText, Globe2 } from 'lucide-react';
+import { BookOpen, Search, ExternalLink, CheckCircle2, FileText, Globe2, AlertCircle } from 'lucide-react';
 import { LEGAL_SOURCES } from '../data/projectData';
 
 export default function LegalVault({ corpusStatus }) {
   const [filter, setFilter] = useState('all');
+  const [searchDocId, setSearchDocId] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [hasSearched, setHasSearched] = useState(false);
   const [searching, setSearching] = useState(false);
 
   const filteredLaws = LEGAL_SOURCES.filter((law) => {
@@ -19,11 +21,15 @@ export default function LegalVault({ corpusStatus }) {
     e.preventDefault();
     if (!searchTerm.trim()) {
       setSearchResults([]);
+      setHasSearched(false);
       return;
     }
     setSearching(true);
+    setHasSearched(true);
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(searchTerm)}`);
+      const params = new URLSearchParams({ q: searchTerm.trim(), limit: '8' });
+      if (searchDocId) params.set('doc_id', searchDocId);
+      const res = await fetch(`/api/search?${params.toString()}`);
       if (!res.ok) throw new Error('err');
       const data = await res.json();
       setSearchResults(data.results || []);
@@ -31,6 +37,7 @@ export default function LegalVault({ corpusStatus }) {
       const q = searchTerm.toLowerCase();
       const localMatches = [];
       LEGAL_SOURCES.forEach((law) => {
+        if (searchDocId && law.id !== searchDocId) return;
         law.importantSections.forEach((sec) => {
           if (
             law.title.toLowerCase().includes(q) ||
@@ -70,7 +77,7 @@ export default function LegalVault({ corpusStatus }) {
               5 MVP Indexed Laws &amp; 9 Core Sources
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-soil-700 sm:text-base">
-              Built on official India Code PDFs, WIPO portals, and WTO TRIPS text — highlighting
+              Built on official India Code / WIPO Lex PDFs and WTO TRIPS text — highlighting
               critical farmer &amp; Ayurveda sections like 3(p), 3(e), 3(j), GI 11 &amp; 21, and
               Biodiversity Act Benefit Sharing.
             </p>
@@ -109,10 +116,23 @@ export default function LegalVault({ corpusStatus }) {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search statutory sections & treaties (e.g. '3(p)', 'benefit sharing', 'geographical indication', 'Article 27')..."
+              placeholder="Search statutory sections & treaties (e.g. '3(p)', 'benefit sharing', 'Section 11', 'Article 27')..."
               className="w-full rounded-xl bg-soil-50/70 py-2.5 pl-10 pr-4 text-sm text-soil-900 placeholder-soil-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-paddy-500/20"
             />
           </div>
+          <select
+            value={searchDocId}
+            onChange={(e) => setSearchDocId(e.target.value)}
+            className="rounded-xl border border-soil-200 bg-soil-50 px-3 py-2.5 text-xs font-semibold text-soil-800 focus:outline-none"
+            aria-label="Filter by Statute"
+          >
+            <option value="">All Indexed Statutes</option>
+            <option value="patents_act_1970">Patents Act, 1970</option>
+            <option value="gi_act_1999">GI Act, 1999</option>
+            <option value="biodiversity_act_2002">Biological Diversity Act, 2002</option>
+            <option value="wipo_tk_overview">WIPO TK Portal</option>
+            <option value="wto_trips_agreement">WTO TRIPS Agreement</option>
+          </select>
           <button
             type="submit"
             className="rounded-xl bg-paddy-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-paddy-800"
@@ -121,14 +141,40 @@ export default function LegalVault({ corpusStatus }) {
           </button>
         </form>
 
+        {hasSearched && searchResults.length === 0 && !searching && (
+          <div className="mt-4 flex items-center justify-between rounded-2xl border border-terracotta-200 bg-terracotta-50/70 p-4 text-xs text-terracotta-900">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>
+                No matching statutory provisions found for <strong>“{searchTerm}”</strong>. Try
+                keywords like <code>3(p)</code>, <code>benefit sharing</code>,{' '}
+                <code>geographical indication</code>, <code>Article 27</code>, or{' '}
+                <code>farmers</code>.
+              </span>
+            </div>
+            <button
+              onClick={() => {
+                setHasSearched(false);
+                setSearchTerm('');
+              }}
+              className="ml-3 shrink-0 font-bold underline"
+            >
+              Clear
+            </button>
+          </div>
+        )}
+
         {searchResults.length > 0 && (
           <div className="mt-4 rounded-2xl border border-paddy-200 bg-paddy-50/50 p-5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-wider text-paddy-900">
-                Matching Excerpts ({searchResults.length})
+                BM25 Top Matching Statutory Excerpts ({searchResults.length})
               </p>
               <button
-                onClick={() => setSearchResults([])}
+                onClick={() => {
+                  setSearchResults([]);
+                  setHasSearched(false);
+                }}
                 className="text-xs font-semibold text-soil-600 hover:text-soil-900"
               >
                 Clear
@@ -137,15 +183,36 @@ export default function LegalVault({ corpusStatus }) {
             <div className="mt-3 grid gap-3 md:grid-cols-2">
               {searchResults.slice(0, 6).map((item, idx) => (
                 <div key={idx} className="rounded-xl border border-soil-200 bg-white p-4">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-paddy-800">{item.title}</span>
-                    <span className="rounded bg-turmeric-100 px-2 py-0.5 text-[11px] font-bold text-turmeric-900">
-                      {item.section_hint}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded bg-turmeric-100 px-2 py-0.5 text-[11px] font-bold text-turmeric-900">
+                        {item.section_hint}
+                      </span>
+                      {item.page && (
+                        <span className="rounded bg-soil-100 px-2 py-0.5 text-[10px] font-semibold text-soil-700">
+                          p.{item.page}
+                        </span>
+                      )}
+                      {item.score && (
+                        <span className="rounded bg-paddy-100 px-2 py-0.5 text-[10px] font-semibold text-paddy-800">
+                          {item.score}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-soil-700">
-                    {item.text}
-                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-soil-700">{item.text}</p>
+                  {item.url && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-paddy-700 hover:underline"
+                    >
+                      <span>Open Official Text</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
               ))}
             </div>
